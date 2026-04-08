@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yagi Invoice Generator PRO+</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(to bottom, #081426, #10294d);
+      color: white;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: gold;
+      margin-bottom: 10px;
+      font-size: 38px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #ddd;
+      margin-bottom: 30px;
+      font-size: 18px;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .form-box,
+    .invoice-preview {
+      background: white;
+      color: black;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+    }
+
+    .form-box h2,
+    .invoice-preview h2 {
+      margin-top: 0;
+      color: #0b1f3a;
+      margin-bottom: 20px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      font-size: 16px;
+      resize: none;
+    }
+
+    button {
+      background: gold;
+      color: black;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      margin-right: 10px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    .clear-btn {
+      background: crimson;
+      color: white;
+    }
+
+    .print-btn {
+      background: #0b1f3a;
+      color: white;
+    }
+
+    .invoice-card {
+      background: #f8f9fc;
+      padding: 25px;
+      border-radius: 16px;
+      border-left: 6px solid gold;
+      margin-top: 15px;
+    }
+
+    .invoice-card h3 {
+      margin-top: 0;
+      color: #0b1f3a;
+      font-size: 26px;
+      margin-bottom: 18px;
+    }
+
+    .invoice-card p {
+      margin: 10px 0;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .total {
+      font-size: 24px;
+      font-weight: bold;
+      color: #0b1f3a;
+      margin-top: 20px;
+    }
+
+    .empty-text {
+      color: #777;
+      text-align: center;
+      padding: 30px 10px;
+    }
+
+    @media (max-width: 900px) {
+      .app-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+        color: black;
+        padding: 0;
+      }
+
+      .form-box,
+      .subtitle,
+      h1 {
+        display: none;
+      }
+
+      .app-grid {
+        display: block;
+      }
+
+      .invoice-preview {
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .invoice-card {
+        border: 2px solid #ddd;
+        box-shadow: none;
+      }
+
+      button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🧾 Yagi Invoice Generator PRO+</h1>
+    <p class="subtitle">Create clean and professional invoices for clients</p>
+
+    <div class="app-grid">
+
+      <div class="form-box">
+        <h2>Create Invoice</h2>
+
+        <input type="text" id="clientName" placeholder="Client Name" />
+        <textarea id="clientAddress" rows="3" placeholder="Client Address"></textarea>
+        <input type="text" id="invoiceNumber" placeholder="Invoice Number (e.g. INV-001)" />
+        <input type="date" id="invoiceDate" />
+        <input type="text" id="itemName" placeholder="Service / Item Name" />
+        <input type="number" id="quantity" placeholder="Quantity" />
+        <input type="number" id="price" placeholder="Price Per Item" />
+
+        <button onclick="generateInvoice()">Generate Invoice</button>
+        <button class="clear-btn" onclick="clearInvoice()">Clear</button>
+        <button class="print-btn" onclick="window.print()">Print Invoice</button>
+      </div>
+
+      <div class="invoice-preview">
+        <h2>Invoice Preview</h2>
+        <div id="invoiceOutput">
+          <p class="empty-text">No invoice generated yet.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let savedInvoice = JSON.parse(localStorage.getItem("savedInvoicePro")) || null;
+
+    function generateInvoice() {
+      const clientName = document.getElementById("clientName").value.trim();
+      const clientAddress = document.getElementById("clientAddress").value.trim();
+      const invoiceNumber = document.getElementById("invoiceNumber").value.trim();
+      const invoiceDate = document.getElementById("invoiceDate").value;
+      const itemName = document.getElementById("itemName").value.trim();
+      const quantity = parseFloat(document.getElementById("quantity").value);
+      const price = parseFloat(document.getElementById("price").value);
+
+      if (!clientName || !clientAddress || !invoiceNumber || !invoiceDate || !itemName || !quantity || !price) {
+        alert("Please fill all fields correctly!");
+        return;
+      }
+
+      const total = quantity * price;
+
+      savedInvoice = {
+        clientName,
+        clientAddress,
+        invoiceNumber,
+        invoiceDate,
+        itemName,
+        quantity,
+        price,
+        total
+      };
+
+      localStorage.setItem("savedInvoicePro", JSON.stringify(savedInvoice));
+      displayInvoice();
+    }
+
+    function displayInvoice() {
+      const output = document.getElementById("invoiceOutput");
+
+      if (!savedInvoice) {
+        output.innerHTML = `<p class="empty-text">No invoice generated yet.</p>`;
+        return;
+      }
+
+      output.innerHTML = `
+        <div class="invoice-card">
+          <h3>Invoice</h3>
+          <p><strong>Client Name:</strong> ${savedInvoice.clientName}</p>
+          <p><strong>Client Address:</strong><br>${savedInvoice.clientAddress.replace(/\n/g, "<br>")}</p>
+          <p><strong>Invoice Number:</strong> ${savedInvoice.invoiceNumber}</p>
+          <p><strong>Invoice Date:</strong> ${savedInvoice.invoiceDate}</p>
+          <hr>
+          <p><strong>Service / Item:</strong> ${savedInvoice.itemName}</p>
+          <p><strong>Quantity:</strong> ${savedInvoice.quantity}</p>
+          <p><strong>Price Per Item:</strong> ₦${Number(savedInvoice.price).toLocaleString()}</p>
+          <p class="total">Total: ₦${Number(savedInvoice.total).toLocaleString()}</p>
+        </div>
+      `;
+    }
+
+    function clearInvoice() {
+      document.getElementById("clientName").value = "";
+      document.getElementById("clientAddress").value = "";
+      document.getElementById("invoiceNumber").value = "";
+      document.getElementById("invoiceDate").value = "";
+      document.getElementById("itemName").value = "";
+      document.getElementById("quantity").value = "";
+      document.getElementById("price").value = "";
+
+      savedInvoice = null;
+      localStorage.removeItem("savedInvoicePro");
+      displayInvoice();
+    }
+
+    displayInvoice();
+  </script>
+
+</body>
+</html>
